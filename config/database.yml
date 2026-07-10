@@ -15,14 +15,30 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  # For details on connection pooling, see Rails configuration guide
-  # https://guides.rubyonrails.org/configuring.html#database-pooling
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+sqlite: &sqlite
+  adapter: sqlite3
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
 
 
 development:
-  <<: *default
-  database: automated_invoice_parser_development
+  primary:
+    <<: *default
+    database: automated_invoice_parser_development
+  cache:
+    <<: *sqlite
+    database: storage/automated_invoice_parser_development_cache.sqlite3
+    migrations_paths: db/cache_migrate
+  cable:
+    <<: *sqlite
+    database: storage/automated_invoice_parser_development_cable.sqlite3
+    migrations_paths: db/cable_migrate
+  queue:
+    <<: *sqlite
+    database: storage/automated_invoice_parser_development_queue.sqlite3
+    migrations_paths: db/queue_migrate
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.
@@ -88,17 +104,16 @@ production:
   primary: &primary_production
     <<: *default
     database: automated_invoice_parser_production
-    username: automated_invoice_parser
-    password: <%= ENV["AUTOMATED_INVOICE_PARSER_DATABASE_PASSWORD"] %>
+    url: <%= Rails.application.credentials.db_url %>
   cache:
-    <<: *primary_production
-    database: automated_invoice_parser_production_cache
+    <<: *sqlite
+    database: storage/automated_invoice_parser_production_cache.sqlite3
     migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: automated_invoice_parser_production_queue
-    migrations_paths: db/queue_migrate
   cable:
-    <<: *primary_production
-    database: automated_invoice_parser_production_cable
+    <<: *sqlite
+    database: storage/automated_invoice_parser_production_cable.sqlite3
     migrations_paths: db/cable_migrate
+  queue:
+    <<: *sqlite
+    database: storage/automated_invoice_parser_production_queue.sqlite3
+    migrations_paths: db/queue_migrate
