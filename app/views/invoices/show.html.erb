@@ -1,0 +1,7 @@
+<%= turbo_stream_from @invoice %>
+
+<div class="w-full">
+  <div id="<%= dom_id(@invoice) %>">
+    <%= render @invoice %>
+  </div>
+</div>

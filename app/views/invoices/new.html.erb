@@ -1,0 +1,28 @@
+<div class="w-full max-w-2xl m-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">New Invoice</h1>
+    <%= link_to "Back to Invoices", invoices_path, class: "rounded-md px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200" %>
+  </div>
+
+  <%= form_with(model: @invoice, class: "space-y-4") do |form| %>
+    <% if @invoice.errors.any? %>
+      <div class="rounded-md bg-red-50 border border-red-200 p-4 text-red-800">
+        <ul>
+          <% @invoice.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :raw_text, "Paste invoice text", class: "block text-sm font-medium mb-1" %>
+      <%= form.text_area :raw_text, rows: 15,
+            class: "block w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:ring-blue-500",
+            placeholder: "INVOICE\nInvoice #: INV-001\nDate: 2024-01-15\nVendor: Acme Corp\n..." %>
+    </div>
+
+    <%= form.submit "Submit for Parsing",
+          class: "rounded-md px-6 py-2 bg-blue-600 text-white font-medium hover:bg-blue-500 cursor-pointer" %>
+  <% end %>
+</div>

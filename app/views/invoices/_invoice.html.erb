@@ -1,0 +1,143 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-2xl font-bold">
+    Invoice <%= invoice.invoice_number || "##{invoice.id}" %>
+  </h1>
+  <%= link_to "Back to Invoices", invoices_path, class: "rounded-md px-4 py-2 bg-gray-100 text-gray-700 hover:bg-gray-200" %>
+</div>
+
+<% if invoice.parsing? %>
+  <div class="mb-6 rounded-md bg-yellow-50 border border-yellow-200 p-4 text-yellow-800">
+    Parsing in progress… page will auto-refresh when complete.
+  </div>
+<% end %>
+
+<% if invoice.pending? %>
+  <div class="mb-6 rounded-md bg-yellow-50 border border-yellow-200 p-4 text-yellow-800 flex items-center justify-between">
+    <span>Awaiting processing…</span>
+    <%= button_to "Retry", retry_invoice_path(invoice), method: :post,
+        class: "rounded-md bg-white px-3 py-1.5 text-sm font-medium text-yellow-800 shadow-sm ring-1 ring-inset ring-yellow-300 hover:bg-yellow-50" %>
+  </div>
+<% end %>
+
+<% if invoice.failed? %>
+  <div class="mb-6 rounded-md bg-red-50 border border-red-200 p-4 text-red-800">
+    <div class="flex items-center justify-between">
+      <span>Parsing failed: <%= invoice.error_message %></span>
+      <%= button_to "Retry", retry_invoice_path(invoice), method: :post,
+          class: "rounded-md bg-white px-3 py-1.5 text-sm font-medium text-red-700 shadow-sm ring-1 ring-inset ring-red-300 hover:bg-red-50" %>
+    </div>
+  </div>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="rounded-lg border p-6">
+    <h2 class="text-lg font-semibold mb-4">Invoice Details</h2>
+
+    <dl class="space-y-3">
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Status</dt>
+        <dd><span class="inline-block rounded-full px-3 py-1 text-xs font-medium <%= status_badge_class(invoice.status) %>"><%= invoice.status %></span></dd>
+      </div>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Invoice #</dt>
+        <dd class="font-medium"><%= invoice.invoice_number || "—" %></dd>
+      </div>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Currency</dt>
+        <dd><%= invoice.currency %></dd>
+      </div>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Issue Date</dt>
+        <dd><%= invoice.issue_date || "—" %></dd>
+      </div>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Due Date</dt>
+        <dd><%= invoice.due_date || "—" %></dd>
+      </div>
+
+      <hr>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Subtotal</dt>
+        <dd><%= number_to_currency(invoice.subtotal, unit: "#{invoice.currency} ") if invoice.subtotal %></dd>
+      </div>
+
+      <div class="flex justify-between">
+        <dt class="text-gray-500">Tax</dt>
+        <dd><%= number_to_currency(invoice.tax_amount, unit: "#{invoice.currency} ") if invoice.tax_amount %></dd>
+      </div>
+
+      <div class="flex justify-between text-lg font-semibold">
+        <dt>Total</dt>
+        <dd><%= number_to_currency(invoice.total_amount, unit: "#{invoice.currency} ") if invoice.total_amount %></dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="rounded-lg border p-6">
+    <h2 class="text-lg font-semibold mb-4">Vendor & Customer</h2>
+
+    <dl class="space-y-3">
+      <div>
+        <dt class="text-gray-500">Vendor</dt>
+        <dd class="font-medium"><%= invoice.vendor_name || "—" %></dd>
+        <% if invoice.vendor_address.present? %>
+          <dd class="text-sm text-gray-600 mt-1"><%= simple_format invoice.vendor_address %></dd>
+        <% end %>
+      </div>
+
+      <hr>
+
+      <div>
+        <dt class="text-gray-500">Customer</dt>
+        <dd class="font-medium"><%= invoice.customer_name || "—" %></dd>
+        <% if invoice.customer_address.present? %>
+          <dd class="text-sm text-gray-600 mt-1"><%= simple_format invoice.customer_address %></dd>
+        <% end %>
+      </div>
+    </dl>
+  </div>
+</div>
+
+<% if invoice.parsed? && invoice.line_items.any? %>
+  <div class="rounded-lg border p-6 mt-6">
+    <h2 class="text-lg font-semibold mb-4">Line Items</h2>
+
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b text-left">
+          <th class="pb-2 pr-4 font-medium">Description</th>
+          <th class="pb-2 pr-4 font-medium">Qty</th>
+          <th class="pb-2 pr-4 font-medium">Unit Price</th>
+          <th class="pb-2 font-medium text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoice.line_items.each do |item| %>
+          <tr class="border-b last:border-0">
+            <td class="py-2 pr-4"><%= item["description"] %></td>
+            <td class="py-2 pr-4"><%= item["quantity"] %></td>
+            <td class="py-2 pr-4"><%= number_to_currency(item["unit_price"], unit: "") %></td>
+            <td class="py-2 text-right"><%= number_to_currency(item["line_total"], unit: "") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<div class="rounded-lg border p-6 mt-6">
+  <h2 class="text-lg font-semibold mb-4">Raw Text</h2>
+  <pre class="text-sm text-gray-700 whitespace-pre-wrap font-mono bg-gray-50 rounded p-4"><%= invoice.raw_text %></pre>
+</div>
+
+<% if invoice.notes.present? %>
+  <div class="rounded-lg border p-6 mt-6">
+    <h2 class="text-lg font-semibold mb-4">Notes</h2>
+    <p class="text-sm text-gray-700"><%= invoice.notes %></p>
+  </div>
+<% end %>

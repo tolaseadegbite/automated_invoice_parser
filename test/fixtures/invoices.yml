@@ -1,0 +1,21 @@
+pending_one:
+  raw_text: "INVOICE #INV-001\nVendor: Acme Corp\nTotal: $150.00"
+  status: pending
+
+parsed_one:
+  raw_text: "INVOICE #INV-002\nVendor: Globex Inc\nTotal: $2,500.00"
+  status: parsed
+  invoice_number: INV-002
+  vendor_name: Globex Inc
+  total_amount: 2500.00
+  currency: USD
+  line_items:
+    - description: Consulting Services
+      quantity: 10
+      unit_price: 250.00
+      line_total: 2500.00
+
+failed_one:
+  raw_text: "garbage text"
+  status: failed
+  error_message: "Could not parse invoice"
