@@ -1,9 +1,9 @@
 class ParseInvoiceJob < ApplicationJob
   queue_as :default
 
-  discard_on RubyLLM::ConfigurationError
+  discard_on RubyLLM::ConfigurationError, ActiveRecord::RecordNotFound
 
-  def perform(invoice_id)
-    InvoiceParserService.call(Invoice.find(invoice_id))
+  def perform(invoice)
+    InvoiceParserService.call(invoice)
   end
 end

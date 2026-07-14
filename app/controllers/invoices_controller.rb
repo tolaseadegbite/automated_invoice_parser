@@ -14,7 +14,7 @@ class InvoicesController < ApplicationController
   def retry
     @invoice = Invoice.find(params[:id])
     @invoice.update!(status: "pending", error_message: nil)
-    ParseInvoiceJob.perform_later(@invoice.id)
+    ParseInvoiceJob.perform_later(@invoice)
     redirect_to @invoice, notice: "Invoice re-submitted for parsing."
   end
 
@@ -22,7 +22,7 @@ class InvoicesController < ApplicationController
     @invoice = Invoice.new(invoice_params)
 
     if @invoice.save
-      ParseInvoiceJob.perform_later(@invoice.id)
+      ParseInvoiceJob.perform_later(@invoice)
       redirect_to @invoice, notice: "Invoice submitted for parsing."
     else
       render :new, status: :unprocessable_entity

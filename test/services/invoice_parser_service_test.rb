@@ -47,9 +47,7 @@ class InvoiceParserServiceTest < ActiveSupport::TestCase
     response = OpenStruct.new(content: nil)
     chat = build_chat { |*| response }
 
-    assert_raises InvoiceParserService::ParsingError do
-      InvoiceParserService.call(@invoice, chat: chat)
-    end
+    InvoiceParserService.call(@invoice, chat: chat)
 
     @invoice.reload
     assert_equal "failed", @invoice.status

@@ -19,7 +19,7 @@ class InvoiceParserService
 
     @invoice.update!(
       status: "parsed",
-      invoice_number: parsed["invoice_number"],
+      invoice_number: parsed["invoice_number"].presence,
       vendor_name: parsed["vendor_name"],
       vendor_address: parsed["vendor_address"],
       customer_name: parsed["customer_name"],
@@ -33,9 +33,11 @@ class InvoiceParserService
       notes: parsed["notes"],
       line_items: parsed["line_items"] || []
     )
-  rescue RubyLLM::Error, RubyLLM::ConfigurationError, ActiveRecord::ActiveRecordError, ParsingError => e
-    @invoice.update!(status: "failed", error_message: e.message)
+  rescue RubyLLM::Error, RubyLLM::ConfigurationError => e
+    @invoice.reload.update!(status: "failed", error_message: e.message)
     raise e
+  rescue ActiveRecord::ActiveRecordError, ParsingError => e
+    @invoice.reload.update!(status: "failed", error_message: e.message)
   end
 
   private
@@ -50,6 +52,9 @@ class InvoiceParserService
       Extract structured invoice data from the following raw text.
       Return ONLY valid JSON matching the provided schema.
       If a field is not present in the text, omit it or use null.
+      Rules:
+      1. Always normalize and return dates in YYYY-MM-DD format.
+      2. If the due date is not explicitly written, but payment terms are provided (e.g., "Net 30"), calculate the due date relative to the issue date.
 
       Raw invoice text:
       #{raw_text}
