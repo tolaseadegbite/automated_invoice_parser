@@ -1,5 +1,5 @@
 class Invoice < ApplicationRecord
-  include Turbo::Broadcastable
+  # include Turbo::Broadcastable
 
   validates :raw_text, presence: true
   validates :invoice_number, uniqueness: true, allow_nil: true
